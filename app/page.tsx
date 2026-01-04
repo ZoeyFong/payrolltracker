@@ -141,20 +141,20 @@ export default function Home() {
       const now = new Date()
       const dateStr = now.toISOString().split("T")[0]
       const lastDate = localStorage.getItem("lastDate")
-      
+
       // If date changed, reset today's state immediately
       if (lastDate && lastDate !== dateStr) {
         setTodayAmount(0)
         setTodayHoursWorked(0)
         setIsWorkingHours(false)
         setWorkStatusMessage(WORK_STATUS_MESSAGES.BEFORE_WORK)
-        
+
         const newRecords = { ...dailyRecords }
         delete newRecords[lastDate]
         setDailyRecords(newRecords)
         localStorage.setItem("dailyRecords", JSON.stringify(newRecords))
       }
-      
+
       setCurrentDate(dateStr)
       localStorage.setItem("lastDate", dateStr)
     }
@@ -165,8 +165,8 @@ export default function Home() {
   }, [dailyRecords])
 
   const effectiveWorkHoursPerDay = workSettings.lunchIncluded
-    ? workSettings.workHours
-    : workSettings.workHours - workSettings.lunchDuration
+    ? workSettings.workHours - workSettings.lunchDuration
+    : workSettings.workHours
 
   const totalWorkHoursPerMonth = effectiveWorkHoursPerDay * workingDaysPerMonth
   const effectiveWorkHours = totalWorkHoursPerMonth
@@ -205,8 +205,8 @@ export default function Home() {
     const [startHour, startMinute] = workSettings.dailyStartTime
       .split(":")
       .map(Number)
-    
-    // Set startTime to today's start time (e.g., if now is 00:00 and start is 09:00, 
+
+    // Set startTime to today's start time (e.g., if now is 00:00 and start is 09:00,
     // startTime will be today's 09:00, so now < startTime is true, showing BEFORE_WORK)
     const startTime = new Date(now)
     startTime.setHours(startHour, startMinute, 0, 0)
