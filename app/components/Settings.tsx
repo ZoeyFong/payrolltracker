@@ -1,20 +1,20 @@
-'use client';
+"use client"
 
-import { WorkSettings, Currency } from '../types';
+import { WorkSettings, Currency } from "../types"
 
 interface SettingsProps {
-  workSettings: WorkSettings;
-  setWorkSettings: (settings: WorkSettings) => void;
-  workingDaysPerMonth: number;
-  setWorkingDaysPerMonth: (days: number) => void;
-  currency: Currency;
-  setCurrency: (currency: Currency) => void;
-  effectiveWorkHoursPerDay: number;
-  totalWorkHoursPerMonth: number;
-  effectiveWorkHours: number;
-  onReset?: () => void;
-  hideReset?: boolean;
-  hideTitle?: boolean;
+  workSettings: WorkSettings
+  setWorkSettings: (settings: WorkSettings) => void
+  workingDaysPerMonth: number
+  setWorkingDaysPerMonth: (days: number) => void
+  currency: Currency
+  setCurrency: (currency: Currency) => void
+  effectiveWorkHoursPerDay: number
+  totalWorkHoursPerMonth: number
+  effectiveWorkHours: number
+  onReset?: () => void
+  hideReset?: boolean
+  hideTitle?: boolean
 }
 
 export default function Settings({
@@ -41,7 +41,12 @@ export default function Settings({
           <input
             type="time"
             value={workSettings.dailyStartTime}
-            onChange={(e) => setWorkSettings({ ...workSettings, dailyStartTime: e.target.value })}
+            onChange={(e) =>
+              setWorkSettings({
+                ...workSettings,
+                dailyStartTime: e.target.value,
+              })
+            }
             className="input-receipt"
           />
         </div>
@@ -49,8 +54,13 @@ export default function Settings({
           <div className="text-xs text-gray-600 mb-1">每天工作小时数</div>
           <input
             type="number"
-            value={workSettings.workHours || ''}
-            onChange={(e) => setWorkSettings({ ...workSettings, workHours: parseFloat(e.target.value) || 8 })}
+            value={workSettings.workHours || ""}
+            onChange={(e) =>
+              setWorkSettings({
+                ...workSettings,
+                workHours: Math.max(0.1, parseFloat(e.target.value)),
+              })
+            }
             className="input-receipt"
             min="0.1"
             max="24"
@@ -61,8 +71,13 @@ export default function Settings({
           <div className="text-xs text-gray-600 mb-1">午休时长（小时）</div>
           <input
             type="number"
-            value={workSettings.lunchDuration || ''}
-            onChange={(e) => setWorkSettings({ ...workSettings, lunchDuration: parseFloat(e.target.value) || 1 })}
+            value={workSettings.lunchDuration || ""}
+            onChange={(e) =>
+              setWorkSettings({
+                ...workSettings,
+                lunchDuration: parseFloat(e.target.value) || 1,
+              })
+            }
             className="input-receipt"
             min="0"
             max="8"
@@ -74,7 +89,12 @@ export default function Settings({
             type="checkbox"
             id="lunchIncluded"
             checked={workSettings.lunchIncluded}
-            onChange={(e) => setWorkSettings({ ...workSettings, lunchIncluded: e.target.checked })}
+            onChange={(e) =>
+              setWorkSettings({
+                ...workSettings,
+                lunchIncluded: e.target.checked,
+              })
+            }
             className="w-4 h-4"
           />
           <label htmlFor="lunchIncluded" className="text-xs">
@@ -85,8 +105,10 @@ export default function Settings({
           <div className="text-xs text-gray-600 mb-1">每月工作日数</div>
           <input
             type="number"
-            value={workingDaysPerMonth || ''}
-            onChange={(e) => setWorkingDaysPerMonth(parseFloat(e.target.value) || 22)}
+            value={workingDaysPerMonth || ""}
+            onChange={(e) =>
+              setWorkingDaysPerMonth(parseFloat(e.target.value) || 22)
+            }
             className="input-receipt"
             min="1"
             max="31"
@@ -112,10 +134,7 @@ export default function Settings({
         {!hideReset && onReset && (
           <>
             <div className="divider"></div>
-            <button
-              onClick={onReset}
-              className="button-receipt w-full text-sm"
-            >
+            <button onClick={onReset} className="button-receipt w-full text-sm">
               重置所有数据
             </button>
           </>
@@ -123,6 +142,5 @@ export default function Settings({
       </div>
       {!hideTitle && <div className="divider"></div>}
     </>
-  );
+  )
 }
-
