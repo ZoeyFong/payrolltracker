@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f5f5;
+  --foreground: #000000;
 }
 
 @theme inline {
@@ -12,15 +12,105 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: #f5f5f5;
+  color: var(--foreground);
+  font-family: 'Courier New', Courier, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+* {
+  box-sizing: border-box;
+}
+
+/* Receipt style */
+.receipt {
+  background: white;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-top: 2px dashed #000;
+  border-bottom: 2px dashed #000;
+}
+
+.receipt-header {
+  text-align: center;
+  border-bottom: 1px dashed #000;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+}
+
+.receipt-line {
+  border-top: 1px dashed #ccc;
+  margin: 10px 0;
+}
+
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.receipt-total {
+  border-top: 2px solid #000;
+  padding-top: 10px;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.receipt-footer {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px dashed #000;
+  font-size: 12px;
+  color: #666;
+}
+
+.input-receipt {
+  background: white;
+  border: 1px solid #000;
+  padding: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  width: 100%;
+}
+
+.input-receipt:focus {
+  outline: none;
+  border: 2px solid #000;
+}
+
+.button-receipt {
+  background: white;
+  border: 2px solid #000;
+  padding: 10px 20px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+
+.button-receipt:hover {
+  background: #000;
+  color: white;
+}
+
+.button-receipt:active {
+  transform: scale(0.98);
+}
+
+.divider {
+  border-top: 1px dashed #000;
+  margin: 15px 0;
+}
+
+.divider-thick {
+  border-top: 2px solid #000;
+  margin: 15px 0;
 }
