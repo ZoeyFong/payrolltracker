@@ -2,13 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import Settings from "./components/Settings"
-import {
-  Currency,
-  WorkSettings,
-  DailyRecord,
-  MonthlyTotal,
-  YearlyTotal,
-} from "./types"
+import { Currency, WorkSettings, DailyRecord, MonthlyTotal } from "./types"
 
 const CURRENCY_SYMBOLS: Record<Currency, string> = {
   CNY: "¥",
@@ -103,22 +97,6 @@ export default function Home() {
     return {}
   })
 
-  const [yearlyTotals, setYearlyTotals] = useState<Record<string, YearlyTotal>>(
-    () => {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("yearlyTotals")
-        if (saved) {
-          try {
-            return JSON.parse(saved)
-          } catch {
-            return {}
-          }
-        }
-      }
-      return {}
-    }
-  )
-
   const [showInput, setShowInput] = useState(() => {
     if (typeof window !== "undefined") {
       return !localStorage.getItem("monthlyPayroll")
@@ -192,9 +170,8 @@ export default function Home() {
     if (typeof window !== "undefined") {
       localStorage.setItem("dailyRecords", JSON.stringify(dailyRecords))
       localStorage.setItem("monthlyTotals", JSON.stringify(monthlyTotals))
-      localStorage.setItem("yearlyTotals", JSON.stringify(yearlyTotals))
     }
-  }, [dailyRecords, monthlyTotals, yearlyTotals])
+  }, [dailyRecords, monthlyTotals])
 
   const calculateWorkStatus = () => {
     if (!currentDate || monthlyPayroll === 0 || effectiveHourlyRate === 0) {
@@ -283,7 +260,6 @@ export default function Home() {
     }
 
     const month = currentDate.substring(0, 7)
-    const year = currentDate.substring(0, 4)
 
     setDailyRecords((prev) => {
       const updated = {
@@ -309,27 +285,6 @@ export default function Home() {
           month,
           totalAmount: monthlyTotalAmount,
           totalHours: monthlyTotalHours,
-        },
-      }))
-
-      const yearRecords = Object.values(updated).filter((r) =>
-        r.date.startsWith(year)
-      )
-      const yearlyTotalAmount = yearRecords.reduce(
-        (sum, r) => sum + r.amount,
-        0
-      )
-      const yearlyTotalHours = yearRecords.reduce(
-        (sum, r) => sum + r.hoursWorked,
-        0
-      )
-
-      setYearlyTotals((prevTotals) => ({
-        ...prevTotals,
-        [year]: {
-          year,
-          totalAmount: yearlyTotalAmount,
-          totalHours: yearlyTotalHours,
         },
       }))
 
@@ -374,12 +329,10 @@ export default function Home() {
   const handleReset = () => {
     setDailyRecords({})
     setMonthlyTotals({})
-    setYearlyTotals({})
     setMonthlyPayroll(0)
     setShowInput(true)
     localStorage.removeItem("dailyRecords")
     localStorage.removeItem("monthlyTotals")
-    localStorage.removeItem("yearlyTotals")
     localStorage.removeItem("monthlyPayroll")
   }
 
@@ -430,9 +383,7 @@ export default function Home() {
   }
 
   const month = currentDate ? currentDate.substring(0, 7) : ""
-  const year = currentDate ? currentDate.substring(0, 4) : ""
   const monthlyTotal = monthlyTotals[month]
-  const yearlyTotal = yearlyTotals[year]
   const dailyTarget = effectiveHourlyRate * effectiveWorkHoursPerDay
   const progressPercentage =
     dailyTarget > 0 ? Math.min((todayAmount / dailyTarget) * 100, 100) : 0
@@ -543,9 +494,12 @@ export default function Home() {
               </div>
               <div className="receipt-item">
                 <span>完成度</span>
-                <span className="font-bold">
-                  {progressPercentage.toFixed(1)}%
-                </span>
+                <div className="barcode-progress" style={{ width: "60%" }}>
+                  <div
+                    className="barcode-bars"
+                    style={{ width: `${progressPercentage}%` }}
+                  ></div>
+                </div>
               </div>
             </div>
             <div className="divider"></div>
@@ -561,16 +515,6 @@ export default function Home() {
               <div className="receipt-item text-xs text-gray-600">
                 <span>工作时长</span>
                 <span>{formatTime(monthlyTotal?.totalHours || 0)}</span>
-              </div>
-              <div className="receipt-item">
-                <span>本年总计</span>
-                <span className="font-bold">
-                  {formatCurrency(yearlyTotal?.totalAmount || 0)}
-                </span>
-              </div>
-              <div className="receipt-item text-xs text-gray-600">
-                <span>工作时长</span>
-                <span>{formatTime(yearlyTotal?.totalHours || 0)}</span>
               </div>
             </div>
             <div className="divider-thick"></div>
