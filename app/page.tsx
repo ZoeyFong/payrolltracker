@@ -62,9 +62,6 @@ const getDailyQuote = (dateStr: string): string => {
   return DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length]
 }
 
-// 休息提醒阈值（小时）
-const REST_REMINDER_THRESHOLD = 2
-
 export default function Home() {
   const [monthlyPayroll, setMonthlyPayroll] = useState<number>(() => {
     if (typeof window !== "undefined") {
@@ -155,8 +152,6 @@ export default function Home() {
   const [todayHoursWorked, setTodayHoursWorked] = useState<number>(0)
   const [isWorkingHours, setIsWorkingHours] = useState<boolean>(false)
   const [workStatusMessage, setWorkStatusMessage] = useState<string>("")
-  const [restReminder, setRestReminder] = useState<string>("")
-  const [lastRestTime, setLastRestTime] = useState<number | null>(null)
   const [dailyQuote, setDailyQuote] = useState<string>("")
 
   const animationFrameRef = useRef<number | undefined>(undefined)
@@ -182,8 +177,6 @@ export default function Home() {
         setTodayHoursWorked(0)
         setIsWorkingHours(false)
         setWorkStatusMessage(WORK_STATUS_MESSAGES.BEFORE_WORK)
-        setRestReminder("")
-        setLastRestTime(null)
 
         const newRecords = { ...dailyRecords }
         delete newRecords[lastDate]
@@ -291,9 +284,6 @@ export default function Home() {
           actualElapsedHours =
             (lunchStart.getTime() - startTime.getTime()) / (1000 * 60 * 60)
           setWorkStatusMessage(WORK_STATUS_MESSAGES.LUNCH_BREAK)
-          // 午休时重置连续工作时间
-          setLastRestTime(now.getTime())
-          setRestReminder("")
         } else if (now > lunchEnd) {
           const beforeLunchHours =
             (lunchStart.getTime() - startTime.getTime()) / (1000 * 60 * 60)
@@ -301,65 +291,11 @@ export default function Home() {
             (now.getTime() - lunchEnd.getTime()) / (1000 * 60 * 60)
           actualElapsedHours = beforeLunchHours + afterLunchHours
           setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
-
-          // 检查休息提醒（午休后连续工作时间）
-          const continuousWorkHours = afterLunchHours
-          if (continuousWorkHours >= REST_REMINDER_THRESHOLD) {
-            const hours = Math.floor(continuousWorkHours)
-            const minutes = Math.floor((continuousWorkHours - hours) * 60)
-            if (hours > 0) {
-              setRestReminder(`已经连续工作${hours}小时了，起来活动一下吧！`)
-            } else {
-              setRestReminder(`已经连续工作${minutes}分钟了，起来活动一下吧！`)
-            }
-          } else {
-            setRestReminder("")
-          }
-          // 更新最后休息时间（午休结束时间）
-          if (!lastRestTime || lastRestTime < lunchEnd.getTime()) {
-            setLastRestTime(lunchEnd.getTime())
-          }
         } else {
           setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
-
-          // 检查休息提醒（从开始工作到现在）
-          const continuousWorkHours = elapsedHours
-          if (continuousWorkHours >= REST_REMINDER_THRESHOLD) {
-            const hours = Math.floor(continuousWorkHours)
-            const minutes = Math.floor((continuousWorkHours - hours) * 60)
-            if (hours > 0) {
-              setRestReminder(`已经连续工作${hours}小时了，起来活动一下吧！`)
-            } else {
-              setRestReminder(`已经连续工作${minutes}分钟了，起来活动一下吧！`)
-            }
-          } else {
-            setRestReminder("")
-          }
-          // 更新最后休息时间
-          if (!lastRestTime) {
-            setLastRestTime(startTime.getTime())
-          }
         }
       } else {
         setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
-
-        // 检查休息提醒（无午休情况）
-        const continuousWorkHours = elapsedHours
-        if (continuousWorkHours >= REST_REMINDER_THRESHOLD) {
-          const hours = Math.floor(continuousWorkHours)
-          const minutes = Math.floor((continuousWorkHours - hours) * 60)
-          if (hours > 0) {
-            setRestReminder(`已经连续工作${hours}小时了，起来活动一下吧！`)
-          } else {
-            setRestReminder(`已经连续工作${minutes}分钟了，起来活动一下吧！`)
-          }
-        } else {
-          setRestReminder("")
-        }
-        // 更新最后休息时间
-        if (!lastRestTime) {
-          setLastRestTime(startTime.getTime())
-        }
       }
 
       hoursWorked = Math.min(actualElapsedHours, effectiveWorkHoursPerDay)
@@ -607,12 +543,6 @@ export default function Home() {
               </div>
             )}
 
-            {/* Rest Reminder */}
-            {restReminder && isWorkingHours && (
-              <div className="text-center py-2 mb-3 border-2 border-black bg-white">
-                <div className="text-sm font-bold">💡 {restReminder}</div>
-              </div>
-            )}
             <div className="divider"></div>
 
             {/* Today's Amount */}
