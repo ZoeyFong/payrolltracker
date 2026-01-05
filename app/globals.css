@@ -117,22 +117,86 @@ body {
 
 /* Barcode-style progress bar */
 .barcode-progress {
-  height: 20px;
+  height: 80px;
   background: white;
-  border: 1px solid #000;
   position: relative;
   overflow: hidden;
+  margin: 15px 0;
+  width: 100%;
 }
 
 .barcode-bars {
   height: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    #000 0px,
-    #000 2px,
-    transparent 2px,
-    transparent 4px
-  );
-  background-size: 4px 100%;
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      #000 0px,
+      #000 2px,
+      #fff 2px,
+      #fff 3px,
+      #000 3px,
+      #000 5px,
+      #fff 5px,
+      #fff 6px,
+      #000 6px,
+      #000 8px,
+      #fff 8px,
+      #fff 9px,
+      #000 9px,
+      #000 11px,
+      #fff 11px,
+      #fff 12px,
+      #000 12px,
+      #000 14px,
+      #fff 14px,
+      #fff 15px,
+      #000 15px,
+      #000 17px,
+      #fff 17px,
+      #fff 18px,
+      #000 18px,
+      #000 20px,
+      #fff 20px,
+      #fff 21px,
+      #000 21px,
+      #000 23px,
+      #fff 23px,
+      #fff 24px,
+      #000 24px,
+      #000 26px,
+      #fff 26px,
+      #fff 27px,
+      #000 27px,
+      #000 29px,
+      #fff 29px,
+      #fff 30px,
+      #000 30px,
+      #000 32px,
+      #fff 32px,
+      #fff 33px,
+      #000 33px,
+      #000 35px,
+      #fff 35px,
+      #fff 36px,
+      #000 36px,
+      #000 38px,
+      #fff 38px,
+      #fff 39px,
+      #000 39px,
+      #000 41px,
+      #fff 41px,
+      #fff 42px,
+      #000 42px,
+      #000 44px,
+      #fff 44px,
+      #fff 45px,
+      #000 45px,
+      #000 47px,
+      #fff 47px,
+      #fff 48px,
+      #000 48px,
+      #000 50px
+    );
+  background-size: 50px 100%;
   transition: width 0.3s ease;
 }
