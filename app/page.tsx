@@ -483,8 +483,7 @@ export default function Home() {
           <div className="receipt">
             {/* Header */}
             <div className="receipt-header">
-              <div className="text-xl font-bold mb-1">PAYROLL TRACKER</div>
-              <div className="text-xs text-gray-600">工资追踪系统</div>
+              <Header />
               <div className="text-xs text-gray-600 mt-1">
                 {formatDate(currentDate)} {getCurrentTime()}
               </div>
