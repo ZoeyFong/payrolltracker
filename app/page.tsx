@@ -246,7 +246,11 @@ export default function Home() {
         effectiveWorkHoursPerDay
       )
       hoursWorked = Math.min(elapsedActualHours, actualSpanHoursPerDay)
-      amount = effectiveHourlyRate * effectiveHoursForAmount
+      const progressFraction =
+        actualSpanHoursPerDay > 0
+          ? Math.max(0, Math.min(elapsedActualHours / actualSpanHoursPerDay, 1))
+          : 0
+      amount = dailyTarget * progressFraction
       setTodayEffectiveHours(effectiveHoursForAmount)
     }
 
@@ -338,6 +342,7 @@ export default function Home() {
   const month = currentDate ? currentDate.substring(0, 7) : ""
   const monthlyTotal = monthlyTotals[month]
   const dailyTarget = effectiveHourlyRate * effectiveWorkHoursPerDay
+  
   const progressPercentage = (() => {
     const now = new Date()
     const [startHour, startMinute] = workSettings.dailyStartTime
@@ -463,7 +468,10 @@ export default function Home() {
             <div className="text-center py-4">
               <div className="text-xs text-gray-600 mb-1">今日已赚</div>
               <div className="text-4xl font-bold mb-2">
-                {formatCurrencyToday(currency, todayAmount)}
+                {formatCurrencyToday(
+                  currency,
+                  (dailyTarget * progressPercentage) / 100
+                )}
               </div>
               <div className="text-xs text-gray-600 mb-3">
                 目标: {formatCurrencyToday(currency, dailyTarget)}
