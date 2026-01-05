@@ -82,7 +82,7 @@ export default function Home() {
   const [showSettings, setShowSettings] = useState(false)
 
   const [currentDate, setCurrentDate] = useState<string>("")
-  const [todayAmount, setTodayAmount] = useState<number>(0)
+
   const [todayEffectiveHours, setTodayEffectiveHours] = useState<number>(0)
   const [isWorkingHours, setIsWorkingHours] = useState<boolean>(false)
   const [workStatusMessage, setWorkStatusMessage] = useState<string>("")
@@ -107,7 +107,6 @@ export default function Home() {
 
       // If date changed, reset today's state immediately
       if (lastDate && lastDate !== dateStr) {
-        setTodayAmount(0)
         setTodayEffectiveHours(0)
         setIsWorkingHours(false)
         setWorkStatusMessage(WORK_STATUS_MESSAGES.BEFORE_WORK)
@@ -254,8 +253,6 @@ export default function Home() {
       setTodayEffectiveHours(effectiveHoursForAmount)
     }
 
-    setTodayAmount(amount)
-
     const todayRecord: DailyRecord = {
       date: currentDate,
       amount,
@@ -342,7 +339,6 @@ export default function Home() {
   const month = currentDate ? currentDate.substring(0, 7) : ""
   const monthlyTotal = monthlyTotals[month]
   const dailyTarget = effectiveHourlyRate * effectiveWorkHoursPerDay
-  
   const progressPercentage = (() => {
     const now = new Date()
     const [startHour, startMinute] = workSettings.dailyStartTime
@@ -359,6 +355,59 @@ export default function Home() {
     return actualSpanHoursPerDay > 0
       ? Math.min((elapsedActualHours / actualSpanHoursPerDay) * 100, 100)
       : 0
+  })()
+
+  const amountProgressPercentage = (() => {
+    const now = new Date()
+    const [startHour, startMinute] = workSettings.dailyStartTime
+      .split(":")
+      .map(Number)
+    const startTime = new Date(now)
+    startTime.setHours(startHour, startMinute, 0, 0)
+
+    const elapsedMs = now.getTime() - startTime.getTime()
+    const elapsedHours = elapsedMs / (1000 * 60 * 60)
+    const elapsedActualHours = Math.max(
+      0,
+      Math.min(elapsedHours, actualSpanHoursPerDay)
+    )
+
+    const [lunchHour, lunchMinute] = (workSettings.lunchStartTime || "12:00")
+      .split(":")
+      .map(Number)
+    const lunchStart = new Date(startTime)
+    lunchStart.setHours(lunchHour, lunchMinute, 0, 0)
+    const lunchEnd = new Date(lunchStart)
+    lunchEnd.setHours(lunchEnd.getHours() + workSettings.lunchDuration)
+
+    let effectiveElapsedHours = 0
+    if (workSettings.lunchIncluded) {
+      effectiveElapsedHours =
+        (elapsedActualHours / actualSpanHoursPerDay) * effectiveWorkHoursPerDay
+    } else {
+      if (now >= lunchStart && now <= lunchEnd) {
+        effectiveElapsedHours =
+          (lunchStart.getTime() - startTime.getTime()) / (1000 * 60 * 60)
+      } else if (now > lunchEnd) {
+        const beforeLunchHours =
+          (lunchStart.getTime() - startTime.getTime()) / (1000 * 60 * 60)
+        const afterLunchHours =
+          (now.getTime() - lunchEnd.getTime()) / (1000 * 60 * 60)
+        effectiveElapsedHours = beforeLunchHours + afterLunchHours
+      } else {
+        effectiveElapsedHours = elapsedActualHours
+      }
+    }
+
+    const pct =
+      effectiveWorkHoursPerDay > 0
+        ? Math.min(
+            (Math.max(0, effectiveElapsedHours) / effectiveWorkHoursPerDay) *
+              100,
+            100
+          )
+        : 0
+    return pct
   })()
 
   // Prevent hydration mismatch by showing loading state until mounted
@@ -470,7 +519,7 @@ export default function Home() {
               <div className="text-4xl font-bold mb-2">
                 {formatCurrencyToday(
                   currency,
-                  (dailyTarget * progressPercentage) / 100
+                  (dailyTarget * amountProgressPercentage) / 100
                 )}
               </div>
               <div className="text-xs text-gray-600 mb-3">
