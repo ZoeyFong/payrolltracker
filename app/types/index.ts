@@ -21,6 +21,7 @@ interface WorkSettings {
   workHours: number
   lunchDuration: number
   lunchIncluded: boolean
+  lunchStartTime: string
 }
 
 type Currency = "USD" | "CNY"

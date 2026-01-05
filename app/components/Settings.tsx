@@ -51,6 +51,20 @@ export default function Settings({
           />
         </div>
         <div>
+          <div className="text-xs text-gray-600 mb-1">午休开始时间</div>
+          <input
+            type="time"
+            value={workSettings.lunchStartTime || "12:00"}
+            onChange={(e) =>
+              setWorkSettings({
+                ...workSettings,
+                lunchStartTime: e.target.value,
+              })
+            }
+            className="input-receipt"
+          />
+        </div>
+        <div>
           <div className="text-xs text-gray-600 mb-1">每天工作小时数</div>
           <input
             type="number"
@@ -75,7 +89,7 @@ export default function Settings({
             onChange={(e) =>
               setWorkSettings({
                 ...workSettings,
-                lunchDuration: parseFloat(e.target.value) || 1,
+                lunchDuration: Math.max(0, parseFloat(e.target.value) || 0),
               })
             }
             className="input-receipt"

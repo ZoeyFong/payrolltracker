@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "PAYROLL - Watch Your Money Grow",
-  description: "Real-time payroll tracker with brutalist design",
+  description: "Real-time payroll receipt generator",
 };
 
 export default function RootLayout({
