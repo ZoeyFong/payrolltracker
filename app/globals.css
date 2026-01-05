@@ -118,14 +118,97 @@ body {
 /* Barcode-style progress bar */
 .barcode-progress {
   height: 80px;
-  background: white;
   position: relative;
   overflow: hidden;
   margin: 15px 0;
   width: 100%;
 }
 
+/* Background barcode (light gray for remaining progress) */
+.barcode-progress-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    repeating-linear-gradient(
+      90deg,
+      #e5e5e5 0px,
+      #e5e5e5 2px,
+      #fff 2px,
+      #fff 3px,
+      #e5e5e5 3px,
+      #e5e5e5 5px,
+      #fff 5px,
+      #fff 6px,
+      #e5e5e5 6px,
+      #e5e5e5 8px,
+      #fff 8px,
+      #fff 9px,
+      #e5e5e5 9px,
+      #e5e5e5 11px,
+      #fff 11px,
+      #fff 12px,
+      #e5e5e5 12px,
+      #e5e5e5 14px,
+      #fff 14px,
+      #fff 15px,
+      #e5e5e5 15px,
+      #e5e5e5 17px,
+      #fff 17px,
+      #fff 18px,
+      #e5e5e5 18px,
+      #e5e5e5 20px,
+      #fff 20px,
+      #fff 21px,
+      #e5e5e5 21px,
+      #e5e5e5 23px,
+      #fff 23px,
+      #fff 24px,
+      #e5e5e5 24px,
+      #e5e5e5 26px,
+      #fff 26px,
+      #fff 27px,
+      #e5e5e5 27px,
+      #e5e5e5 29px,
+      #fff 29px,
+      #fff 30px,
+      #e5e5e5 30px,
+      #e5e5e5 32px,
+      #fff 32px,
+      #fff 33px,
+      #e5e5e5 33px,
+      #e5e5e5 35px,
+      #fff 35px,
+      #fff 36px,
+      #e5e5e5 36px,
+      #e5e5e5 38px,
+      #fff 38px,
+      #fff 39px,
+      #e5e5e5 39px,
+      #e5e5e5 41px,
+      #fff 41px,
+      #fff 42px,
+      #e5e5e5 42px,
+      #e5e5e5 44px,
+      #fff 44px,
+      #fff 45px,
+      #e5e5e5 45px,
+      #e5e5e5 47px,
+      #fff 47px,
+      #fff 48px,
+      #e5e5e5 48px,
+      #e5e5e5 50px
+    );
+  background-size: 50px 100%;
+}
+
+/* Foreground barcode (black for completed progress) */
 .barcode-bars {
+  position: absolute;
+  top: 0;
+  left: 0;
   height: 100%;
   background: 
     repeating-linear-gradient(
@@ -198,5 +281,5 @@ body {
       #000 50px
     );
   background-size: 50px 100%;
-  transition: width 0.3s ease;
+  z-index: 1;
 }

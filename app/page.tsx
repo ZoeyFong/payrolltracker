@@ -146,13 +146,8 @@ export default function Home() {
     return {}
   })
 
-  const [showInput, setShowInput] = useState(() => {
-    if (typeof window !== "undefined") {
-      return !localStorage.getItem("monthlyPayroll")
-    }
-    return true
-  })
-
+  const [mounted, setMounted] = useState(false)
+  const [showInput, setShowInput] = useState(true)
   const [showSettings, setShowSettings] = useState(false)
 
   const [currentDate, setCurrentDate] = useState<string>("")
@@ -165,6 +160,15 @@ export default function Home() {
   const [dailyQuote, setDailyQuote] = useState<string>("")
 
   const animationFrameRef = useRef<number | undefined>(undefined)
+
+  // Initialize from localStorage only on client side
+  useEffect(() => {
+    setMounted(true)
+    const savedPayroll = localStorage.getItem("monthlyPayroll")
+    if (savedPayroll) {
+      setShowInput(false)
+    }
+  }, [])
 
   useEffect(() => {
     const updateDate = () => {
@@ -297,7 +301,7 @@ export default function Home() {
             (now.getTime() - lunchEnd.getTime()) / (1000 * 60 * 60)
           actualElapsedHours = beforeLunchHours + afterLunchHours
           setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
-          
+
           // 检查休息提醒（午休后连续工作时间）
           const continuousWorkHours = afterLunchHours
           if (continuousWorkHours >= REST_REMINDER_THRESHOLD) {
@@ -317,7 +321,7 @@ export default function Home() {
           }
         } else {
           setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
-          
+
           // 检查休息提醒（从开始工作到现在）
           const continuousWorkHours = elapsedHours
           if (continuousWorkHours >= REST_REMINDER_THRESHOLD) {
@@ -338,7 +342,7 @@ export default function Home() {
         }
       } else {
         setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
-        
+
         // 检查休息提醒（无午休情况）
         const continuousWorkHours = elapsedHours
         if (continuousWorkHours >= REST_REMINDER_THRESHOLD) {
@@ -500,6 +504,22 @@ export default function Home() {
   const progressPercentage =
     dailyTarget > 0 ? Math.min((todayAmount / dailyTarget) * 100, 100) : 0
 
+  // Prevent hydration mismatch by showing loading state until mounted
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gray-100 p-4 md:p-8">
+        <div className="max-w-md mx-auto">
+          <div className="receipt">
+            <div className="receipt-header">
+              <div className="text-2xl font-bold mb-2">PAYROLL TRACKER</div>
+              <div className="text-sm text-gray-600">工资追踪系统</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-gray-100 p-4 md:p-8">
       <div className="max-w-md mx-auto">
@@ -570,7 +590,9 @@ export default function Home() {
             {/* Daily Quote */}
             {dailyQuote && (
               <div className="text-center py-2 mb-3">
-                <div className="text-xs text-gray-600 italic">&ldquo;{dailyQuote}&rdquo;</div>
+                <div className="text-xs text-gray-600 italic">
+                  &ldquo;{dailyQuote}&rdquo;
+                </div>
               </div>
             )}
             <div className="divider"></div>
@@ -604,9 +626,10 @@ export default function Home() {
               </div>
               {/* Barcode Progress */}
               <div className="barcode-progress">
+                <div className="barcode-progress-bg"></div>
                 <div
                   className="barcode-bars"
-                  style={{ width: `${progressPercentage}%` }}
+                  style={{ width: `${Math.max(progressPercentage, 0)}%` }}
                 ></div>
               </div>
             </div>
