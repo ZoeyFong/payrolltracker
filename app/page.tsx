@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import Settings from "./components/Settings"
 import { Currency, WorkSettings, DailyRecord, MonthlyTotal } from "./types"
 import Header from "./components/Header"
-import { WORK_STATUS_MESSAGES } from "./constant"
+import { Lang, UI_TEXT, WORK_STATUS_MESSAGES } from "./i18n"
 import {
   formatCurrency,
   formatCurrencyToday,
@@ -43,6 +43,13 @@ export default function Home() {
       return saved ? parseFloat(saved) : 22
     }
     return 22
+  })
+
+  const [lang, setLang] = useState<Lang>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("lang") === "zh" ? "zh" : "en"
+    }
+    return "en"
   })
 
   const [dailyRecords, setDailyRecords] = useState<Record<string, DailyRecord>>(
@@ -90,6 +97,10 @@ export default function Home() {
 
   const animationFrameRef = useRef<number | undefined>(undefined)
 
+  const t = UI_TEXT[lang]
+  const statusMessages = WORK_STATUS_MESSAGES[lang]
+  const toggleLang = () => setLang((prev) => (prev === "en" ? "zh" : "en"))
+
   // Initialize from localStorage only on client side
   useEffect(() => {
     setMounted(true)
@@ -98,6 +109,11 @@ export default function Home() {
       setShowInput(false)
     }
   }, [])
+
+  useEffect(() => {
+    localStorage.setItem("lang", lang)
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en"
+  }, [lang])
 
   useEffect(() => {
     const updateDate = () => {
@@ -109,7 +125,7 @@ export default function Home() {
       if (lastDate && lastDate !== dateStr) {
         setTodayEffectiveHours(0)
         setIsWorkingHours(false)
-        setWorkStatusMessage(WORK_STATUS_MESSAGES.BEFORE_WORK)
+        setWorkStatusMessage(statusMessages.BEFORE_WORK)
 
         const newRecords = { ...dailyRecords }
         delete newRecords[lastDate]
@@ -118,14 +134,14 @@ export default function Home() {
       }
 
       setCurrentDate(dateStr)
-      setDailyQuote(getDailyQuote(dateStr))
+      setDailyQuote(getDailyQuote(dateStr, lang))
       localStorage.setItem("lastDate", dateStr)
     }
 
     updateDate()
     const interval = setInterval(updateDate, 60000)
     return () => clearInterval(interval)
-  }, [dailyRecords])
+  }, [dailyRecords, lang, statusMessages])
 
   const effectiveWorkHoursPerDay = workSettings.lunchIncluded
     ? Math.max(workSettings.workHours - workSettings.lunchDuration, 0)
@@ -186,7 +202,7 @@ export default function Home() {
     let amount = 0
 
     if (now < startTime) {
-      setWorkStatusMessage(WORK_STATUS_MESSAGES.BEFORE_WORK)
+      setWorkStatusMessage(statusMessages.BEFORE_WORK)
       hoursWorked = 0
       amount = 0
       setTodayEffectiveHours(0)
@@ -194,7 +210,7 @@ export default function Home() {
       hoursWorked = actualSpanHoursPerDay
       amount = effectiveHourlyRate * effectiveWorkHoursPerDay
       setTodayEffectiveHours(effectiveWorkHoursPerDay)
-      setWorkStatusMessage(WORK_STATUS_MESSAGES.AFTER_WORK)
+      setWorkStatusMessage(statusMessages.AFTER_WORK)
     } else {
       const elapsedMs = now.getTime() - startTime.getTime()
       const elapsedHours = elapsedMs / (1000 * 60 * 60)
@@ -218,25 +234,25 @@ export default function Home() {
           (elapsedActualHours / actualSpanHoursPerDay) *
           effectiveWorkHoursPerDay
         if (now >= lunchStart && now <= lunchEnd) {
-          setWorkStatusMessage(WORK_STATUS_MESSAGES.LUNCH_BREAK)
+          setWorkStatusMessage(statusMessages.LUNCH_BREAK)
         } else {
-          setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
+          setWorkStatusMessage(statusMessages.WORKING)
         }
       } else {
         if (now >= lunchStart && now <= lunchEnd) {
           effectiveElapsedHours =
             (lunchStart.getTime() - startTime.getTime()) / (1000 * 60 * 60)
-          setWorkStatusMessage(WORK_STATUS_MESSAGES.LUNCH_BREAK)
+          setWorkStatusMessage(statusMessages.LUNCH_BREAK)
         } else if (now > lunchEnd) {
           const beforeLunchHours =
             (lunchStart.getTime() - startTime.getTime()) / (1000 * 60 * 60)
           const afterLunchHours =
             (now.getTime() - lunchEnd.getTime()) / (1000 * 60 * 60)
           effectiveElapsedHours = beforeLunchHours + afterLunchHours
-          setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
+          setWorkStatusMessage(statusMessages.WORKING)
         } else {
           effectiveElapsedHours = elapsedActualHours
-          setWorkStatusMessage(WORK_STATUS_MESSAGES.WORKING)
+          setWorkStatusMessage(statusMessages.WORKING)
         }
       }
 
@@ -314,7 +330,7 @@ export default function Home() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentDate, monthlyPayroll, effectiveHourlyRate, workSettings])
+  }, [currentDate, monthlyPayroll, effectiveHourlyRate, workSettings, lang])
 
   const handleSetPayroll = () => {
     if (
@@ -431,12 +447,12 @@ export default function Home() {
         {showInput ? (
           <div className="receipt">
             <div className="receipt-header">
-              <Header />
+              <Header lang={lang} onToggleLang={toggleLang} />
             </div>
             <div className="divider"></div>
             <div className="space-y-4">
               <div>
-                <div className="text-sm mb-1">月薪</div>
+                <div className="text-sm mb-1">{t.salary}</div>
                 <input
                   type="number"
                   value={monthlyPayroll || ""}
@@ -459,6 +475,7 @@ export default function Home() {
                 effectiveWorkHoursPerDay={effectiveWorkHoursPerDay}
                 totalWorkHoursPerMonth={totalWorkHoursPerMonth}
                 effectiveWorkHours={effectiveWorkHours}
+                lang={lang}
                 hideReset={true}
                 hideTitle={true}
               />
@@ -472,20 +489,20 @@ export default function Home() {
                 }
                 className="button-receipt w-full disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                开始追踪
+                {t.startTracking}
               </button>
             </div>
             <div className="receipt-footer">
-              <div>设置完成后开始使用</div>
+              <div>{t.setupHint}</div>
             </div>
           </div>
         ) : (
           <div className="receipt">
             {/* Header */}
             <div className="receipt-header">
-              <Header />
+              <Header lang={lang} onToggleLang={toggleLang} />
               <div className="text-xs text-gray-600 mt-1">
-                {formatDate(currentDate)} {getCurrentTime()}
+                {formatDate(currentDate, lang)} {getCurrentTime(lang)}
               </div>
             </div>
             <div className="divider-thick"></div>
@@ -505,7 +522,7 @@ export default function Home() {
               <div className="text-center py-2 mb-3">
                 <div className="text-sm font-bold">{workStatusMessage}</div>
                 <div className="text-xs text-gray-600 mt-1">
-                  {isWorkingHours ? "[工作中]" : "[休息中]"}
+                  {isWorkingHours ? t.workingTag : t.offTag}
                 </div>
               </div>
             )}
@@ -514,7 +531,7 @@ export default function Home() {
 
             {/* Today's Amount */}
             <div className="text-center py-4">
-              <div className="text-xs text-gray-600 mb-1">今日已赚</div>
+              <div className="text-xs text-gray-600 mb-1">{t.earnedToday}</div>
               <div className="text-4xl font-bold mb-2">
                 {formatCurrencyToday(
                   currency,
@@ -522,7 +539,7 @@ export default function Home() {
                 )}
               </div>
               <div className="text-xs text-gray-600 mb-3">
-                目标: {formatCurrencyToday(currency, dailyTarget)}
+                {t.goal}: {formatCurrencyToday(currency, dailyTarget)}
               </div>
               {/* Barcode Progress */}
               <div className="barcode-progress">
@@ -538,13 +555,13 @@ export default function Home() {
             {/* Items */}
             <div className="space-y-2">
               <div className="receipt-item">
-                <span>今日有效工作时长</span>
+                <span>{t.effectiveHoursToday}</span>
                 <span className="font-bold">
                   {formatTime(todayEffectiveHours)}
                 </span>
               </div>
               <div className="receipt-item">
-                <span>时薪</span>
+                <span>{t.hourlyRate}</span>
                 <span className="font-bold">
                   {formatCurrency(currency, effectiveHourlyRate)}/hr
                 </span>
@@ -555,13 +572,13 @@ export default function Home() {
             {/* Totals */}
             <div className="space-y-2">
               <div className="receipt-item">
-                <span>本月总计</span>
+                <span>{t.thisMonthTotal}</span>
                 <span className="font-bold">
                   {formatCurrency(currency, monthlyTotal?.totalAmount || 0)}
                 </span>
               </div>
               <div className="receipt-item text-xs text-gray-600">
-                <span>本月坐班时长</span>
+                <span>{t.deskHoursThisMonth}</span>
                 <span>{formatTime(monthlyTotal?.totalHours || 0)}</span>
               </div>
             </div>
@@ -573,7 +590,7 @@ export default function Home() {
                 onClick={() => setShowSettings(!showSettings)}
                 className="button-receipt w-full text-sm"
               >
-                设置
+                {t.settings}
               </button>
             </div>
 
@@ -588,11 +605,12 @@ export default function Home() {
                 effectiveWorkHoursPerDay={effectiveWorkHoursPerDay}
                 totalWorkHoursPerMonth={totalWorkHoursPerMonth}
                 effectiveWorkHours={effectiveWorkHours}
+                lang={lang}
                 onReset={handleReset}
               />
             )}
 
-            <Footer />
+            <Footer lang={lang} />
           </div>
         )}
       </div>

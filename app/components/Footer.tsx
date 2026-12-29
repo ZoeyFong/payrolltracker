@@ -1,8 +1,12 @@
-function Footer() {
+import { Lang, UI_TEXT } from "../i18n"
+
+function Footer({ lang }: { lang: Lang }) {
+  const t = UI_TEXT[lang]
+
   return (
     <div className="receipt-footer">
-      <div>感谢使用</div>
-      <div className="mt-2 text-xs">保持健康的工作节奏</div>
+      <div>{t.footerThanks}</div>
+      <div className="mt-2 text-xs">{t.footerNote}</div>
     </div>
   )
 }

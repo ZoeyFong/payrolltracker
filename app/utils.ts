@@ -1,4 +1,5 @@
-import { CURRENCY_SYMBOLS, DAILY_QUOTES } from "./constant"
+import { CURRENCY_SYMBOLS } from "./constant"
+import { DAILY_QUOTES, Lang } from "./i18n"
 import { Currency, WorkSettings } from "./types"
 
 export const getWorkingSettings = (): WorkSettings => {
@@ -40,20 +41,21 @@ export const formatTime = (hours: number) => {
   return `${h}h ${m}m`
 }
 
-export const formatDate = (dateStr: string) => {
+export const formatDate = (dateStr: string, lang: Lang) => {
   const date = new Date(dateStr)
-  return date.toLocaleDateString("zh-CN", {
+  return date.toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   })
 }
 
-export const getCurrentTime = () => {
+export const getCurrentTime = (lang: Lang) => {
   const now = new Date()
-  return now.toLocaleTimeString("zh-CN", {
+  return now.toLocaleTimeString(lang === "zh" ? "zh-CN" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   })
 }
 
@@ -80,12 +82,13 @@ export const formatCurrencyToday = (currency: Currency, amount: number) => {
   })}`
 }
 
-export const getDailyQuote = (dateStr: string): string => {
+export const getDailyQuote = (dateStr: string, lang: Lang): string => {
   const date = new Date(dateStr)
   const year = date.getFullYear()
   const startOfYear = new Date(year, 0, 0)
   const dayOfYear = Math.floor(
     (date.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24)
   )
-  return DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length]
+  const quotes = DAILY_QUOTES[lang]
+  return quotes[dayOfYear % quotes.length]
 }

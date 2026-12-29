@@ -1,5 +1,6 @@
 "use client"
 
+import { Lang, UI_TEXT } from "../i18n"
 import { WorkSettings, Currency } from "../types"
 
 interface SettingsProps {
@@ -12,6 +13,7 @@ interface SettingsProps {
   effectiveWorkHoursPerDay: number
   totalWorkHoursPerMonth: number
   effectiveWorkHours: number
+  lang: Lang
   onReset?: () => void
   hideReset?: boolean
   hideTitle?: boolean
@@ -27,17 +29,24 @@ export default function Settings({
   effectiveWorkHoursPerDay,
   totalWorkHoursPerMonth,
   effectiveWorkHours,
+  lang,
   onReset,
   hideReset = false,
   hideTitle = false,
 }: SettingsProps) {
+  const t = UI_TEXT[lang]
+  const stat = (template: string, value: number) =>
+    template.replace("{value}", value.toFixed(1))
+
   return (
     <>
       {!hideTitle && <div className="divider-thick"></div>}
-      {!hideTitle && <div className="text-sm font-bold mb-3">工作设置</div>}
+      {!hideTitle && (
+        <div className="text-sm font-bold mb-3">{t.workSettingsTitle}</div>
+      )}
       <div className="space-y-3 text-sm">
         <div>
-          <div className="text-xs text-gray-600 mb-1">每天开始时间</div>
+          <div className="text-xs text-gray-600 mb-1">{t.startTime}</div>
           <input
             type="time"
             value={workSettings.dailyStartTime}
@@ -51,7 +60,7 @@ export default function Settings({
           />
         </div>
         <div>
-          <div className="text-xs text-gray-600 mb-1">午休开始时间</div>
+          <div className="text-xs text-gray-600 mb-1">{t.lunchStartTime}</div>
           <input
             type="time"
             value={workSettings.lunchStartTime || "12:00"}
@@ -65,7 +74,7 @@ export default function Settings({
           />
         </div>
         <div>
-          <div className="text-xs text-gray-600 mb-1">每天工作小时数</div>
+          <div className="text-xs text-gray-600 mb-1">{t.workHoursPerDay}</div>
           <input
             type="number"
             value={workSettings.workHours || ""}
@@ -82,7 +91,7 @@ export default function Settings({
           />
         </div>
         <div>
-          <div className="text-xs text-gray-600 mb-1">午休时长（小时）</div>
+          <div className="text-xs text-gray-600 mb-1">{t.lunchDuration}</div>
           <input
             type="number"
             value={workSettings.lunchDuration || ""}
@@ -112,11 +121,13 @@ export default function Settings({
             className="w-4 h-4"
           />
           <label htmlFor="lunchIncluded" className="text-xs">
-            午休时也计薪（午休时间包含在工作时间内）
+            {t.lunchIncluded}
           </label>
         </div>
         <div>
-          <div className="text-xs text-gray-600 mb-1">每月工作日数</div>
+          <div className="text-xs text-gray-600 mb-1">
+            {t.workingDaysPerMonth}
+          </div>
           <input
             type="number"
             value={workingDaysPerMonth || ""}
@@ -130,7 +141,7 @@ export default function Settings({
           />
         </div>
         <div>
-          <div className="text-xs text-gray-600 mb-1">货币</div>
+          <div className="text-xs text-gray-600 mb-1">{t.currency}</div>
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value as Currency)}
@@ -141,15 +152,15 @@ export default function Settings({
           </select>
         </div>
         <div className="text-xs text-gray-600 space-y-1 pt-2">
-          <div>每天有效工作: {effectiveWorkHoursPerDay.toFixed(1)}h</div>
-          <div>每月总工作: {totalWorkHoursPerMonth.toFixed(1)}h</div>
-          {!hideReset && <div>有效工作: {effectiveWorkHours.toFixed(1)}h</div>}
+          <div>{stat(t.effectivePerDay, effectiveWorkHoursPerDay)}</div>
+          <div>{stat(t.totalPerMonth, totalWorkHoursPerMonth)}</div>
+          {!hideReset && <div>{stat(t.effectiveTotal, effectiveWorkHours)}</div>}
         </div>
         {!hideReset && onReset && (
           <>
             <div className="divider"></div>
             <button onClick={onReset} className="button-receipt w-full text-sm">
-              重置所有数据
+              {t.resetAll}
             </button>
           </>
         )}
