@@ -40,17 +40,17 @@ npm run dev
 
 ## Deployment
 
-### Deploy to Vercel
+纯静态导出，部署在 GitHub Pages（项目页地址：`https://<user>.github.io/payrolltracker/`）。
 
-1. Push your code to GitHub
-2. Import your repository in [Vercel](https://vercel.com)
-3. Vercel will automatically detect Next.js and deploy
+1. 仓库 Settings → Pages → Source 选择 **GitHub Actions**
+2. 推送到 `main` 分支即触发 [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：`npm ci` → `next build`（输出到 `out/`）→ 发布到 Pages
+3. 构建时会注入 `NEXT_PUBLIC_BASE_PATH=/payrolltracker`，使静态资源走仓库子路径
 
-Or use the Vercel CLI:
+本地预览构建产物：
 
 ```bash
-npm i -g vercel
-vercel
+npm run build
+npx serve out
 ```
 
 ## How It Works
@@ -71,7 +71,7 @@ vercel
 - **Next.js 16** - React framework
 - **TypeScript** - Type safety
 - **Tailwind CSS** - Styling
-- **Vercel** - Deployment platform
+- **GitHub Pages** - Deployment platform (static export)
 
 ## Project Structure
 
