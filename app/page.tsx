@@ -32,9 +32,9 @@ export default function Home() {
   const [currency, setCurrency] = useState<Currency>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("currency") as Currency
-      return saved || "CNY"
+      return saved || "USD"
     }
-    return "CNY"
+    return "USD"
   })
 
   const [workingDaysPerMonth, setWorkingDaysPerMonth] = useState<number>(() => {
@@ -426,60 +426,84 @@ export default function Home() {
     return pct
   })()
 
+  const todayAmount = (dailyTarget * amountProgressPercentage) / 100
+  const shiftEnd = (() => {
+    const [startHour, startMinute] = workSettings.dailyStartTime
+      .split(":")
+      .map(Number)
+    const totalMinutes =
+      startHour * 60 + startMinute + Math.round(actualSpanHoursPerDay * 60)
+    const hh = Math.floor((totalMinutes % 1440) / 60)
+    const mm = totalMinutes % 60
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`
+  })()
+  const shiftRange = `${workSettings.dailyStartTime}-${shiftEnd}`
+  const ticketNo = `${currentDate.replace(/-/g, "")}-${String(
+    Math.round(dailyTarget * 100)
+  ).padStart(6, "0")}`
+  const salaryNote = t.salaryNote
+    .replace("{salary}", formatCurrency(currency, monthlyPayroll))
+    .replace("{days}", String(workingDaysPerMonth))
+    .replace("{hours}", String(effectiveWorkHoursPerDay))
+
   // Prevent hydration mismatch by showing loading state until mounted
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-gray-100 p-4 md:p-8">
-        <div className="max-w-md mx-auto">
-          <div className="receipt">
-            <div className="receipt-header">
-              <Header />
-            </div>
-          </div>
+      <div className="app-shell">
+        <div className="receipt-paper">
+          <Header />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 md:p-8">
-      <div className="max-w-md mx-auto">
+    <div className="app-shell">
+      <div className="receipt-paper">
+        <Header lang={lang} currency={currency} onToggleLang={toggleLang} />
+
         {showInput ? (
-          <div className="receipt">
-            <div className="receipt-header">
-              <Header lang={lang} onToggleLang={toggleLang} />
+          <>
+            <div className="meta-block">
+              <div className="meta-row">
+                <span>{t.labelDate}</span>
+                <span>{formatDate(currentDate, lang)}</span>
+              </div>
             </div>
-            <div className="divider"></div>
-            <div className="space-y-4">
-              <div>
-                <div className="text-sm mb-1">{t.salary}</div>
+
+            <div className="field-list mt-3">
+              <label className="field-row">
+                <span className="field-label">{t.salary}</span>
                 <input
                   type="number"
                   value={monthlyPayroll || ""}
                   onChange={(e) =>
                     setMonthlyPayroll(parseFloat(e.target.value) || 0)
                   }
-                  className="input-receipt"
+                  className="field-input"
                   placeholder="5000"
                   min="0"
                   step="0.01"
                 />
-              </div>
-              <Settings
-                workSettings={workSettings}
-                setWorkSettings={setWorkSettings}
-                workingDaysPerMonth={workingDaysPerMonth}
-                setWorkingDaysPerMonth={setWorkingDaysPerMonth}
-                currency={currency}
-                setCurrency={setCurrency}
-                effectiveWorkHoursPerDay={effectiveWorkHoursPerDay}
-                totalWorkHoursPerMonth={totalWorkHoursPerMonth}
-                effectiveWorkHours={effectiveWorkHours}
-                lang={lang}
-                hideReset={true}
-                hideTitle={true}
-              />
-              <div className="divider"></div>
+              </label>
+            </div>
+
+            <Settings
+              workSettings={workSettings}
+              setWorkSettings={setWorkSettings}
+              workingDaysPerMonth={workingDaysPerMonth}
+              setWorkingDaysPerMonth={setWorkingDaysPerMonth}
+              currency={currency}
+              setCurrency={setCurrency}
+              effectiveWorkHoursPerDay={effectiveWorkHoursPerDay}
+              totalWorkHoursPerMonth={totalWorkHoursPerMonth}
+              effectiveWorkHours={effectiveWorkHours}
+              lang={lang}
+              hideReset={true}
+              hideTitle={true}
+            />
+
+            <div className="mt-4">
               <button
                 onClick={handleSetPayroll}
                 disabled={
@@ -487,108 +511,115 @@ export default function Home() {
                   workingDaysPerMonth <= 0 ||
                   workSettings.workHours <= 0
                 }
-                className="button-receipt w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                className="button-receipt"
               >
                 {t.startTracking}
               </button>
             </div>
-            <div className="receipt-footer">
-              <div>{t.setupHint}</div>
-            </div>
-          </div>
+
+            <div className="receipt-notes">{t.setupHint}</div>
+          </>
         ) : (
-          <div className="receipt">
-            {/* Header */}
-            <div className="receipt-header">
-              <Header lang={lang} onToggleLang={toggleLang} />
-              <div className="text-xs text-gray-600 mt-1">
-                {formatDate(currentDate, lang)} {getCurrentTime(lang)}
+          <>
+            <div className="meta-block">
+              <div className="meta-row">
+                <span>{t.labelDate}</span>
+                <span>{formatDate(currentDate, lang)}</span>
+              </div>
+              <div className="meta-row">
+                <span>{t.labelTime}</span>
+                <span>{getCurrentTime(lang)}</span>
+              </div>
+              <div className="meta-row">
+                <span>{t.labelShift}</span>
+                <span>{shiftRange}</span>
+              </div>
+              <div className="meta-row">
+                <span>{t.labelStatus}</span>
+                <span>{isWorkingHours ? t.workingTag : t.offTag}</span>
+              </div>
+              <div className="meta-row">
+                <span>{t.labelTicketNo}</span>
+                <span>{ticketNo}</span>
               </div>
             </div>
-            <div className="divider-thick"></div>
 
-            {/* Daily Quote */}
-            {dailyQuote && (
-              <div className="text-center py-2 mb-3">
-                <div className="text-xs text-gray-600 italic">
-                  &ldquo;{dailyQuote}&rdquo;
-                </div>
-              </div>
-            )}
-            <div className="divider"></div>
-
-            {/* Status Message */}
             {workStatusMessage && (
-              <div className="text-center py-2 mb-3">
-                <div className="text-sm font-bold">{workStatusMessage}</div>
-                <div className="text-xs text-gray-600 mt-1">
-                  {isWorkingHours ? t.workingTag : t.offTag}
-                </div>
-              </div>
+              <div className="status-note">{workStatusMessage}</div>
             )}
 
-            <div className="divider"></div>
-
-            {/* Today's Amount */}
-            <div className="text-center py-4">
-              <div className="text-xs text-gray-600 mb-1">{t.earnedToday}</div>
-              <div className="text-4xl font-bold mb-2">
-                {formatCurrencyToday(
-                  currency,
-                  (dailyTarget * amountProgressPercentage) / 100
-                )}
+            <div className="items">
+              <div className="items-head">
+                <span>{t.colItem}</span>
+                <span>{t.colHours}</span>
+                <span>{t.colRate}</span>
+                <span>{t.colAmount}</span>
               </div>
-              <div className="text-xs text-gray-600 mb-3">
-                {t.goal}: {formatCurrencyToday(currency, dailyTarget)}
+              <div className="items-row">
+                <span>{t.rowTodayHours}</span>
+                <span>{formatTime(todayEffectiveHours)}</span>
+                <span>{formatCurrency(currency, effectiveHourlyRate)}</span>
+                <span>{formatCurrencyToday(currency, todayAmount)}</span>
               </div>
-              {/* Barcode Progress */}
-              <div className="barcode-progress">
-                <div className="barcode-progress-bg"></div>
-                <div
-                  className="barcode-bars"
-                  style={{ width: `${Math.max(progressPercentage, 0)}%` }}
-                ></div>
-              </div>
-            </div>
-            <div className="divider-thick"></div>
-
-            {/* Items */}
-            <div className="space-y-2">
-              <div className="receipt-item">
-                <span>{t.effectiveHoursToday}</span>
-                <span className="font-bold">
-                  {formatTime(todayEffectiveHours)}
+              <div className="items-row">
+                <span>{t.rowMonthTotal}</span>
+                <span>{formatTime(monthlyTotal?.totalHours || 0)}</span>
+                <span>{formatCurrency(currency, effectiveHourlyRate)}</span>
+                <span>
+                  {formatCurrencyToday(currency, monthlyTotal?.totalAmount || 0)}
                 </span>
               </div>
-              <div className="receipt-item">
-                <span>{t.hourlyRate}</span>
-                <span className="font-bold">
+            </div>
+
+            <div className="totals">
+              <div className="total-row">
+                <span>{t.summaryGoal}</span>
+                <span>{formatCurrencyToday(currency, dailyTarget)}</span>
+              </div>
+              <div className="total-row">
+                <span>{t.summaryRemaining}</span>
+                <span>
+                  {formatCurrencyToday(
+                    currency,
+                    Math.max(dailyTarget - todayAmount, 0)
+                  )}
+                </span>
+              </div>
+              <div className="total-row">
+                <span>{t.summaryRate}</span>
+                <span>
                   {formatCurrency(currency, effectiveHourlyRate)}/hr
                 </span>
               </div>
             </div>
-            <div className="divider"></div>
 
-            {/* Totals */}
-            <div className="space-y-2">
-              <div className="receipt-item">
-                <span>{t.thisMonthTotal}</span>
-                <span className="font-bold">
-                  {formatCurrency(currency, monthlyTotal?.totalAmount || 0)}
-                </span>
-              </div>
-              <div className="receipt-item text-xs text-gray-600">
-                <span>{t.deskHoursThisMonth}</span>
-                <span>{formatTime(monthlyTotal?.totalHours || 0)}</span>
+            <div className="grand-total">
+              <div className="grand-total-label">{t.summaryTotal}</div>
+              <div className="grand-total-value">
+                {formatCurrencyToday(currency, todayAmount)}
               </div>
             </div>
-            <div className="divider-thick"></div>
 
-            {/* Controls */}
-            <div className="space-y-2">
+            <div className="barcode-progress">
+              <div className="barcode-progress-bg"></div>
+              <div
+                className="barcode-bars"
+                style={{ width: `${Math.max(progressPercentage, 0)}%` }}
+              ></div>
+            </div>
+            <div className="barcode-caption">
+              <span>{t.progressCaption}</span>
+              <span>{progressPercentage.toFixed(1)}%</span>
+            </div>
+
+            {dailyQuote && (
+              <div className="quote">&ldquo;{dailyQuote}&rdquo;</div>
+            )}
+
+            <div className="mt-4">
               <button
                 onClick={() => setShowSettings(!showSettings)}
-                className="button-receipt w-full text-sm"
+                className="button-receipt"
               >
                 {t.settings}
               </button>
@@ -610,8 +641,8 @@ export default function Home() {
               />
             )}
 
-            <Footer lang={lang} />
-          </div>
+            <Footer lang={lang} note={salaryNote} />
+          </>
         )}
       </div>
     </div>

@@ -40,11 +40,12 @@ npm run dev
 
 ## Deployment
 
-纯静态导出，部署在 GitHub Pages（项目页地址：`https://<user>.github.io/payrolltracker/`）。
+纯静态导出，部署在 GitHub Pages：**https://payroll.zoey-toolkit.com**
 
-1. 仓库 Settings → Pages → Source 选择 **GitHub Actions**
-2. 推送到 `main` 分支即触发 [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：`npm ci` → `next build`（输出到 `out/`）→ 发布到 Pages
-3. 构建时会注入 `NEXT_PUBLIC_BASE_PATH=/payrolltracker`，使静态资源走仓库子路径
+1. 仓库 Settings → Pages → Source 选择 **GitHub Actions**，Custom domain 填 `payroll.zoey-toolkit.com`
+2. DNS 侧加一条 `CNAME payroll → zoeyfong.github.io`（Cloudflare 需设为 DNS only，不能开代理，否则 GitHub 无法签发证书）
+3. 推送到 `main` 分支即触发 [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：`npm ci` → `next build`（输出到 `out/`）→ 发布到 Pages
+4. 自定义域名下站点位于根路径，因此不需要 `basePath`
 
 本地预览构建产物：
 

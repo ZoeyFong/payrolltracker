@@ -1,29 +1,32 @@
+import { CURRENCY_SYMBOLS } from "../constant"
 import { Lang, UI_TEXT } from "../i18n"
+import { Currency } from "../types"
 
 interface HeaderProps {
   lang?: Lang
+  currency?: Currency
   onToggleLang?: () => void
 }
 
-function Header({ lang = "en", onToggleLang }: HeaderProps) {
+function Header({ lang = "en", currency = "USD", onToggleLang }: HeaderProps) {
   const t = UI_TEXT[lang]
 
   return (
-    <div className="flex items-start justify-between gap-2">
-      <div>
-        <div className="text-2xl font-bold mb-2">PAYROLL RECEIPT</div>
-        <div className="text-sm text-gray-600">{t.headerSubtitle}</div>
+    <>
+      <div className="brand">
+        <div className="brand-mark">{CURRENCY_SYMBOLS[currency]}</div>
+        <div className="brand-main">
+          <div className="brand-name">PAYROLL RECEIPT</div>
+          <div className="brand-sub">{t.headerSubtitle}</div>
+        </div>
+        {onToggleLang && (
+          <button type="button" onClick={onToggleLang} className="brand-toggle">
+            {t.langToggle}
+          </button>
+        )}
       </div>
-      {onToggleLang && (
-        <button
-          type="button"
-          onClick={onToggleLang}
-          className="text-xs underline shrink-0 cursor-pointer"
-        >
-          {t.langToggle}
-        </button>
-      )}
-    </div>
+      <div className="brand-welcome">{t.welcome}</div>
+    </>
   )
 }
 

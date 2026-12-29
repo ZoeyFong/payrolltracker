@@ -35,18 +35,19 @@ export default function Settings({
   hideTitle = false,
 }: SettingsProps) {
   const t = UI_TEXT[lang]
-  const stat = (template: string, value: number) =>
-    template.replace("{value}", value.toFixed(1))
 
   return (
     <>
-      {!hideTitle && <div className="divider-thick"></div>}
       {!hideTitle && (
-        <div className="text-sm font-bold mb-3">{t.workSettingsTitle}</div>
+        <div className="meta-row mt-4 pt-3 border-t border-dashed border-gray-300">
+          <span className="text-[11px] tracking-[0.06em] uppercase">
+            {t.workSettingsTitle}
+          </span>
+        </div>
       )}
-      <div className="space-y-3 text-sm">
-        <div>
-          <div className="text-xs text-gray-600 mb-1">{t.startTime}</div>
+      <div className="field-list mt-2">
+        <label className="field-row">
+          <span className="field-label">{t.startTime}</span>
           <input
             type="time"
             value={workSettings.dailyStartTime}
@@ -56,11 +57,11 @@ export default function Settings({
                 dailyStartTime: e.target.value,
               })
             }
-            className="input-receipt"
+            className="field-input"
           />
-        </div>
-        <div>
-          <div className="text-xs text-gray-600 mb-1">{t.lunchStartTime}</div>
+        </label>
+        <label className="field-row">
+          <span className="field-label">{t.lunchStartTime}</span>
           <input
             type="time"
             value={workSettings.lunchStartTime || "12:00"}
@@ -70,11 +71,11 @@ export default function Settings({
                 lunchStartTime: e.target.value,
               })
             }
-            className="input-receipt"
+            className="field-input"
           />
-        </div>
-        <div>
-          <div className="text-xs text-gray-600 mb-1">{t.workHoursPerDay}</div>
+        </label>
+        <label className="field-row">
+          <span className="field-label">{t.workHoursPerDay}</span>
           <input
             type="number"
             value={workSettings.workHours || ""}
@@ -84,14 +85,14 @@ export default function Settings({
                 workHours: Math.max(0.1, parseFloat(e.target.value)),
               })
             }
-            className="input-receipt"
+            className="field-input"
             min="0.1"
             max="24"
             step="0.1"
           />
-        </div>
-        <div>
-          <div className="text-xs text-gray-600 mb-1">{t.lunchDuration}</div>
+        </label>
+        <label className="field-row">
+          <span className="field-label">{t.lunchDuration}</span>
           <input
             type="number"
             value={workSettings.lunchDuration || ""}
@@ -101,16 +102,18 @@ export default function Settings({
                 lunchDuration: Math.max(0, parseFloat(e.target.value) || 0),
               })
             }
-            className="input-receipt"
+            className="field-input"
             min="0"
             max="8"
             step="0.1"
           />
-        </div>
-        <div className="flex items-center gap-2">
+        </label>
+        <label className="field-row">
+          <span className="field-label field-label-wide">
+            {t.lunchIncluded}
+          </span>
           <input
             type="checkbox"
-            id="lunchIncluded"
             checked={workSettings.lunchIncluded}
             onChange={(e) =>
               setWorkSettings({
@@ -118,54 +121,60 @@ export default function Settings({
                 lunchIncluded: e.target.checked,
               })
             }
-            className="w-4 h-4"
+            className="field-check"
           />
-          <label htmlFor="lunchIncluded" className="text-xs">
-            {t.lunchIncluded}
-          </label>
-        </div>
-        <div>
-          <div className="text-xs text-gray-600 mb-1">
-            {t.workingDaysPerMonth}
-          </div>
+        </label>
+        <label className="field-row">
+          <span className="field-label">{t.workingDaysPerMonth}</span>
           <input
             type="number"
             value={workingDaysPerMonth || ""}
             onChange={(e) =>
               setWorkingDaysPerMonth(parseFloat(e.target.value) || 22)
             }
-            className="input-receipt"
+            className="field-input"
             min="1"
             max="31"
             step="1"
           />
-        </div>
-        <div>
-          <div className="text-xs text-gray-600 mb-1">{t.currency}</div>
+        </label>
+        <label className="field-row">
+          <span className="field-label">{t.currency}</span>
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value as Currency)}
-            className="input-receipt"
+            className="field-input"
           >
             <option value="USD">USD ($)</option>
             <option value="CNY">CNY (¥)</option>
           </select>
+        </label>
+      </div>
+
+      <div className="field-stats">
+        <div className="meta-row">
+          <span>{t.effectivePerDay}</span>
+          <span>{effectiveWorkHoursPerDay.toFixed(1)}h</span>
         </div>
-        <div className="text-xs text-gray-600 space-y-1 pt-2">
-          <div>{stat(t.effectivePerDay, effectiveWorkHoursPerDay)}</div>
-          <div>{stat(t.totalPerMonth, totalWorkHoursPerMonth)}</div>
-          {!hideReset && <div>{stat(t.effectiveTotal, effectiveWorkHours)}</div>}
+        <div className="meta-row">
+          <span>{t.totalPerMonth}</span>
+          <span>{totalWorkHoursPerMonth.toFixed(1)}h</span>
         </div>
-        {!hideReset && onReset && (
-          <>
-            <div className="divider"></div>
-            <button onClick={onReset} className="button-receipt w-full text-sm">
-              {t.resetAll}
-            </button>
-          </>
+        {!hideReset && (
+          <div className="meta-row">
+            <span>{t.effectiveTotal}</span>
+            <span>{effectiveWorkHours.toFixed(1)}h</span>
+          </div>
         )}
       </div>
-      {!hideTitle && <div className="divider"></div>}
+
+      {!hideReset && onReset && (
+        <div className="mt-3">
+          <button onClick={onReset} className="button-receipt">
+            {t.resetAll}
+          </button>
+        </div>
+      )}
     </>
   )
 }
